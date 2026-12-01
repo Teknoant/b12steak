@@ -1,3 +1,5 @@
+import {MenuAllergens} from "../../../allergen-ui";
+import {regularTags,type MenuLang} from "../../../../lib/allergens";
 import {createServerSupabase} from "../../../../lib/supabase/server";
 export const dynamic="force-dynamic";
 type Cat={id:number;slug:string;title_tr:string};type Sec={id:number;category_id:number;title_tr:string};type Item={id:number;section_id:number;name_tr:string;description_tr:string|null;price:number;tags:string[];image_path:string|null};type Variant={id:number;item_id:number;label_tr:string;price:number;sort_order:number};
@@ -146,28 +148,28 @@ const localImage=(name:string)=>{
 const itemImage=(i:Item)=>i.image_path?process.env.NEXT_PUBLIC_SUPABASE_URL+"/storage/v1/object/public/menu-images/"+i.image_path:localImage(i.name_tr);
 const money=(v:number)=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0}).format(Number(v));
 
-export default async function ModernProduct({params}:{params:Promise<{id:string}>}){
- const {id}=await params;const db=await createServerSupabase();
+export default async function ModernProduct({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{lang?:string}>}){
+ const {id}=await params;const q=await searchParams;const lang:MenuLang=q.lang==="en"?"en":q.lang==="ru"?"ru":"tr";const back=lang==="tr"?"/menu-modern":"/"+lang+"/menu-modern";const pick=(o:any,k:string)=>o[k+"_"+lang]||o[k+"_tr"];const copy={tr:{back:"Menüye dön",missing:"Ürün bulunamadı",options:"Seçenekler"},en:{back:"Back to menu",missing:"Product not found",options:"Options"},ru:{back:"Вернуться в меню",missing:"Блюдо не найдено",options:"Варианты"}}[lang];const db=await createServerSupabase();
  const [{data:item},{data:variants},{data:section}]=await Promise.all([
   db.from("menu_items").select("*").eq("id",Number(id)).eq("is_active",true).maybeSingle(),
   db.from("menu_item_variants").select("*").eq("item_id",Number(id)).eq("is_active",true).order("sort_order"),
   db.from("menu_sections").select("*")
  ]);
- if(!item)return <main className="modernMenu"><div className="modernMissing"><a href="/menu-modern">← Menüye dön</a><h1>Ürün bulunamadı</h1></div></main>;
+ if(!item)return <main className="modernMenu"><div className="modernMissing"><a href={back}>← {copy.back}</a><h1>{copy.missing}</h1></div></main>;
  const i=item as Item;const vs=(variants||[]) as Variant[];const sec=((section||[]) as Sec[]).find(s=>s.id===i.section_id);
  return <main className="modernMenu modernProduct">
   <section className="modernProductHero">
-   {itemImage(i)&&<img className="modernProductArtwork" src={itemImage(i)!} alt={i.name_tr}/>}
-   <a className="modernBack" href="/menu-modern">←</a>
+   {itemImage(i)&&<img className="modernProductArtwork" src={itemImage(i)!} alt={pick(i,"name")}/>}
+   <a className="modernBack" href={back}>←</a>
    <span className="modernHeart">♡</span>
   </section>
   <section className="modernProductBody">
-   <div className="modernProductTitle"><h1>{i.name_tr}</h1>{!vs.length&&<strong>{money(i.price)}</strong>}</div>
-   {sec&&<p className="modernProductMeta">{sec.title_tr}</p>}
-   {i.description_tr&&<p className="modernProductDesc">{i.description_tr}</p>}
-   {i.tags?.length>0&&<div className="modernProductTags">{i.tags.map(t=><span key={t}>{t}</span>)}</div>}
-   {vs.length>0&&<section className="modernVariants"><h2>Seçenekler</h2>{vs.map(v=><div key={v.id}><span>{v.label_tr}</span><strong>{money(v.price)}</strong></div>)}</section>}
-   <a className="modernFullMenu" href="/menu-modern">← MENÜYE DÖN</a>
+   <div className="modernProductTitle"><h1>{pick(i,"name")}</h1>{!vs.length&&<strong>{money(i.price)}</strong>}</div>
+   {sec&&<p className="modernProductMeta">{pick(sec,"title")}</p>}
+   {pick(i,"description")&&<p className="modernProductDesc">{pick(i,"description")}</p>}
+   {regularTags(i.tags).length>0&&<div className="modernProductTags">{regularTags(i.tags).map(t=><span key={t}>{t}</span>)}</div>}<MenuAllergens tags={i.tags} lang={lang}/>
+   {vs.length>0&&<section className="modernVariants"><h2>{copy.options}</h2>{vs.map(v=><div key={v.id}><span>{pick(v,"label")}</span><strong>{money(v.price)}</strong></div>)}</section>}
+   <a className="modernFullMenu" href={back}>← {copy.back}</a>
   </section>
  </main>
 }

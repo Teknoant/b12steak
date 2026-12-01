@@ -930,3 +930,25 @@ body:has(.modernMenu) .siteHeader,body:has(.modernMenu)>footer{display:none!impo
     object-fit:contain!important;
   }
 }
+
+/* Allergen declarations */
+.menuAllergens{margin:10px 0 6px;min-width:0;color:#d6b97f;font-size:12px;line-height:1.4}
+.allergenHeading{font-weight:650;margin-bottom:5px;font-size:11px;letter-spacing:.04em}
+.allergenChips{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.allergenChip{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:1px solid #76603b;border-radius:8px;padding:4px 7px;background:#231f18;color:#f1d49b;font-size:11px;white-space:normal;overflow-wrap:anywhere}
+.allergenIcon{flex:none;display:block;width:20px;height:20px}
+.allergenNotice{font-size:11px;color:#c4c0b7;line-height:1.45;margin-top:5px}
+.allergenNotice span{display:block}
+.modernDish .menuAllergens{margin:7px 0;grid-column:1/-1}
+.modernDish .allergenChip{padding:3px 5px;font-size:10px}
+.modernDish .allergenIcon{width:17px;height:17px}
+.modernProduct .menuAllergens{padding:14px;border:1px solid #373229;border-radius:12px;margin:14px 0}
+.allergenEditor{grid-column:1/-1;min-width:0;margin:12px 0 0;padding:14px;border:1px solid #b6a17c;border-radius:12px;color:inherit}
+.allergenEditor legend{font-weight:700;padding:0 7px}
+.allergenEditor p{font-size:12px;line-height:1.5;margin:5px 0 10px;opacity:.83}
+.allergenOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:7px}
+.allergenEditor .allergenOption{display:flex!important;align-items:center;flex-direction:row;gap:8px;border:1px solid #a39b8d;border-radius:8px;min-height:48px;padding:8px;cursor:pointer;font-size:12px;line-height:1.35;margin:0}
+.allergenEditor .allergenOption:has(input:checked){border-color:#bd8e32;background:#c69b4426;box-shadow:inset 0 0 0 1px #bd8e32}
+.allergenEditor input[type=checkbox]{width:17px!important;height:17px!important;min-width:17px;flex:none;accent-color:#a87421;margin:0}
+.allergenEditor .allergenReview{display:flex!important;flex-direction:row;align-items:center;gap:8px;margin:12px 0 6px;font-weight:600;font-size:12px}
+@media(max-width:420px){.allergenEditor{padding:10px}.allergenOptions{grid-template-columns:repeat(2,minmax(0,1fr))}.allergenEditor .allergenOption{padding:6px;gap:5px;font-size:11px}.allergenEditor .allergenIcon{width:18px;height:18px}}

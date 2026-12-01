@@ -1,4 +1,4 @@
-import {MenuAllergens} from "../../../allergen-ui";
+import {MenuAllergens,DrinkAllergenNotice} from "../../../allergen-ui";
 import {regularTags,type MenuLang} from "../../../../lib/allergens";
 import {createServerSupabase} from "../../../../lib/supabase/server";
 export const dynamic="force-dynamic";
@@ -150,13 +150,14 @@ const money=(v:number)=>new Intl.NumberFormat("tr-TR",{style:"currency",currency
 
 export default async function ModernProduct({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{lang?:string}>}){
  const {id}=await params;const q=await searchParams;const lang:MenuLang=q.lang==="en"?"en":q.lang==="ru"?"ru":"tr";const back=lang==="tr"?"/menu-modern":"/"+lang+"/menu-modern";const pick=(o:any,k:string)=>o[k+"_"+lang]||o[k+"_tr"];const copy={tr:{back:"Menüye dön",missing:"Ürün bulunamadı",options:"Seçenekler"},en:{back:"Back to menu",missing:"Product not found",options:"Options"},ru:{back:"Вернуться в меню",missing:"Блюдо не найдено",options:"Варианты"}}[lang];const db=await createServerSupabase();
- const [{data:item},{data:variants},{data:section}]=await Promise.all([
+ const [{data:item},{data:variants},{data:section},{data:categories}]=await Promise.all([
   db.from("menu_items").select("*").eq("id",Number(id)).eq("is_active",true).maybeSingle(),
   db.from("menu_item_variants").select("*").eq("item_id",Number(id)).eq("is_active",true).order("sort_order"),
-  db.from("menu_sections").select("*")
+  db.from("menu_sections").select("*"),
+  db.from("menu_categories").select("id,slug")
  ]);
  if(!item)return <main className="modernMenu"><div className="modernMissing"><a href={back}>← {copy.back}</a><h1>{copy.missing}</h1></div></main>;
- const i=item as Item;const vs=(variants||[]) as Variant[];const sec=((section||[]) as Sec[]).find(s=>s.id===i.section_id);
+ const i=item as Item;const vs=(variants||[]) as Variant[];const sec=((section||[]) as Sec[]).find(s=>s.id===i.section_id);const categorySlug=(categories||[]).find(c=>c.id===sec?.category_id)?.slug;
  return <main className="modernMenu modernProduct">
   <section className="modernProductHero">
    {itemImage(i)&&<img className="modernProductArtwork" src={itemImage(i)!} alt={pick(i,"name")}/>}
@@ -167,7 +168,7 @@ export default async function ModernProduct({params,searchParams}:{params:Promis
    <div className="modernProductTitle"><h1>{pick(i,"name")}</h1>{!vs.length&&<strong>{money(i.price)}</strong>}</div>
    {sec&&<p className="modernProductMeta">{pick(sec,"title")}</p>}
    {pick(i,"description")&&<p className="modernProductDesc">{pick(i,"description")}</p>}
-   {regularTags(i.tags).length>0&&<div className="modernProductTags">{regularTags(i.tags).map(t=><span key={t}>{t}</span>)}</div>}<MenuAllergens tags={i.tags} lang={lang}/>
+   {regularTags(i.tags).length>0&&<div className="modernProductTags">{regularTags(i.tags).map(t=><span key={t}>{t}</span>)}</div>}<MenuAllergens tags={i.tags} lang={lang} categorySlug={categorySlug}/><DrinkAllergenNotice lang={lang} categorySlug={categorySlug}/>
    {vs.length>0&&<section className="modernVariants"><h2>{copy.options}</h2>{vs.map(v=><div key={v.id}><span>{pick(v,"label")}</span><strong>{money(v.price)}</strong></div>)}</section>}
    <a className="modernFullMenu" href={back}>← {copy.back}</a>
   </section>

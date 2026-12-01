@@ -1,4 +1,4 @@
-import {MenuAllergens} from "../../allergen-ui";
+import {MenuAllergens,DrinkAllergenNotice} from "../../allergen-ui";
 import {regularTags} from "../../../lib/allergens";
 import MenuImage from "../../menu-image";
 import ModernMenuHeader from "../../menu-modern/modern-menu-header";
@@ -186,10 +186,11 @@ export default async function ModernMenuEN({searchParams}:{searchParams:Promise<
     {sections.length>1&&<h2>{s.title_en||s.title_tr}</h2>}
     {allItems.filter(i=>i.section_id===s.id).map(i=>{const vs=allVariants.filter(v=>v.item_id===i.id);const price=vs.length?Math.min(...vs.map(v=>Number(v.price))):Number(i.price);return <a className="modernDish" href={"/menu-modern/product/"+i.id+"?lang=en"} key={i.id}>
       <div className="modernDishImg">{itemImage(i)?<MenuImage src={itemImage(i)!} alt={i.name_en||i.name_tr}/>:<span>B12</span>}</div>
-      <div className="modernDishInfo"><h3>{i.name_en||i.name_tr}</h3>{(i.description_en||i.description_tr)&&<p>{i.description_en||i.description_tr}</p>}{regularTags(i.tags).length>0&&<small>{regularTags(i.tags).slice(0,2).join(" · ")}</small>}<MenuAllergens tags={i.tags} lang="en"/><strong>{money(price)}</strong></div>
+      <div className="modernDishInfo"><h3>{i.name_en||i.name_tr}</h3>{(i.description_en||i.description_tr)&&<p>{i.description_en||i.description_tr}</p>}{regularTags(i.tags).length>0&&<small>{regularTags(i.tags).slice(0,2).join(" · ")}</small>}<MenuAllergens tags={i.tags} lang="en" categorySlug={active?.slug}/><strong>{money(price)}</strong></div>
       <span className="modernPlus">›</span>
      </a>})}
    </section>)}
+   <DrinkAllergenNotice lang="en" categorySlug={active?.slug}/>
   </section>
  </main>
 }

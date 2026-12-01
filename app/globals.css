@@ -952,3 +952,8 @@ body:has(.modernMenu) .siteHeader,body:has(.modernMenu)>footer{display:none!impo
 .allergenEditor input[type=checkbox]{width:17px!important;height:17px!important;min-width:17px;flex:none;accent-color:#a87421;margin:0}
 .allergenEditor .allergenReview{display:flex!important;flex-direction:row;align-items:center;gap:8px;margin:12px 0 6px;font-weight:600;font-size:12px}
 @media(max-width:420px){.allergenEditor{padding:10px}.allergenOptions{grid-template-columns:repeat(2,minmax(0,1fr))}.allergenEditor .allergenOption{padding:6px;gap:5px;font-size:11px}.allergenEditor .allergenIcon{width:18px;height:18px}}
+
+/* Single beverage-category allergen notice, instead of repeating per drink. */
+.drinkAllergenNotice{display:flex;align-items:flex-start;gap:9px;margin:20px 0 8px;padding:11px 12px;border:1px solid #514533;border-radius:9px;color:#d6c6ab;background:#201b15;font-size:12px;line-height:1.55;min-width:0}
+.drinkAllergenNotice svg{flex:none;margin-top:1px;color:#d6b97f}
+.modernContent .drinkAllergenNotice{margin:16px 0 6px}
